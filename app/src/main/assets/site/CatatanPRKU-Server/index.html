@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#35a9e4">
+<title>CatatanPRKU - Jadwal & Pengingat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>tailwind.config={darkMode:'class',theme:{extend:{colors:{primary:'#35A9E4',secondary:'#2E8BC0'}}}}</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+:root{color-scheme:light}*{box-sizing:border-box}body{font-family:'Plus Jakarta Sans',sans-serif;background:#eaf8f2;transition:background .3s,color .3s}.dark body{background:#0f172a;color:#e2e8f0}.digital-clock{font-family:'JetBrains Mono',monospace}button,input,select,textarea{font:inherit}button{min-height:44px;touch-action:manipulation}.glass{backdrop-filter:blur(16px)}.task-card{animation:cardIn .35s both;transition:transform .2s,border-color .2s,box-shadow .2s}.task-card:active{transform:scale(.985)}.task-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px #0f172a12}.task-card{will-change:transform,opacity}.modal-panel{will-change:transform,opacity}button{transition:transform .16s ease,filter .16s ease,background-color .2s ease}button:active{transform:scale(.97)}.digital-clock{font-variant-numeric:tabular-nums}@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes pulseBlue{0%,100%{box-shadow:0 0 0 0 #35a9e455}50%{box-shadow:0 0 0 10px #35a9e400}}.alarm-active{border-color:#35a9e4!important;animation:pulseBlue 2s infinite}.completed{opacity:.65}.completed h3{text-decoration:line-through}.modal-panel{animation:modalIn .22s ease-out}@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}.hidden{display:none!important}input,select,textarea{min-height:46px}input:focus,select:focus,textarea:focus{outline:2px solid #35a9e4!important;outline-offset:1px}.muted{color:#94a3b8}.toast{animation:modalIn .2s ease-out}.safe-bottom{padding-bottom:max(1rem,env(safe-area-inset-bottom))}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* CatatanPRKU visual refinement: restrained surfaces, sharper hierarchy, no decorative gradients. */
+:root{--ink:#172b3a;--muted:#6f8290;--paper:#f3f7f8;--line:#dce6ea;--accent:#1689b8;--accent-deep:#116f96;--mint:#dff3ed;--shadow:0 18px 48px rgba(22,48,64,.075)}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{background:var(--paper);color:var(--ink);letter-spacing:-.012em}
+/* Motion system: short, functional transitions with reduced-motion support. */
+:root{--ease-out:cubic-bezier(.2,.75,.25,1)}
+header,.task-card,main>section:first-child,.modal-panel{transform:translateZ(0)}
+.task-card{transition:transform .24s var(--ease-out),box-shadow .24s var(--ease-out),border-color .24s var(--ease-out)}
+#taskList .task-card{animation:taskReveal .38s var(--ease-out) both}
+@keyframes taskReveal{from{opacity:0;transform:translateY(13px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+#configModal .modal-panel{max-height:min(88dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+#saveTaskBtn{position:relative;overflow:hidden}
+#saveTaskBtn:after{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(105deg,transparent,rgba(255,255,255,.18),transparent);transition:transform .55s ease}
+#saveTaskBtn:hover:after{transform:translateX(120%)}
+#configModal input:focus-visible,#configModal button:focus-visible{outline:3px solid rgba(22,137,184,.28);outline-offset:2px}
+.dark{color-scheme:dark;--paper:#0c1720;--line:#243746;--ink:#e5eef2;--muted:#9aadb8;--shadow:0 18px 48px rgba(0,0,0,.22)}
+.dark body{background:var(--paper);color:var(--ink)}
+header{background:rgba(255,255,255,.94)!important;border-bottom:1px solid var(--line)!important;border-radius:0 0 26px 26px!important;box-shadow:0 8px 28px rgba(22,48,64,.045)!important}
+.dark header{background:rgba(15,29,40,.96)!important}
+header .max-w-5xl{min-height:112px}
+header h1{font-style:normal!important;letter-spacing:-.055em!important;font-size:clamp(1.65rem,4vw,2.25rem)!important}
+header h1 i{width:28px;height:28px}
+main>section:first-child{box-shadow:var(--shadow)!important;border:1px solid var(--line)!important;border-radius:24px!important}
+main>section:first-child h2{font-size:11px;letter-spacing:.16em}
+main>section:nth-child(2)>div{box-shadow:0 8px 24px rgba(22,48,64,.035);transition:transform .2s ease,border-color .2s ease}
+main>section:nth-child(2)>div:hover{transform:translateY(-2px);border-color:#9ccbdc}
+#taskList .task-card{border-width:1px!important;border-color:var(--line)!important;border-radius:20px!important;box-shadow:0 8px 22px rgba(22,48,64,.035);background:#fff!important;padding:20px!important}
+.dark #taskList .task-card{background:#111f2a!important;border-color:#263946!important}
+#taskList .task-card:hover{box-shadow:0 16px 34px rgba(22,48,64,.09);border-color:#a8d0df!important}
+#taskList .task-card.completed{background:#f6faf9!important;box-shadow:none;opacity:.72}
+.dark #taskList .task-card.completed{background:#14232b!important}
+#taskList .task-card h3{letter-spacing:-.035em;font-size:1.05rem}
+#taskList .task-card .text-primary{color:var(--accent)!important}
+input,select,textarea{border-color:var(--line)!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important}
+input:focus,select:focus,textarea:focus{outline:0!important;border-color:#1689b8!important;box-shadow:0 0 0 3px rgba(22,137,184,.13)!important}
+button{transition:transform .16s cubic-bezier(.2,.75,.25,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease!important}
+button:active{transform:translateY(1px) scale(.985)!important}
+#saveTaskBtn,#connectCallBtn{background:var(--accent)!important;box-shadow:0 8px 18px rgba(22,137,184,.16)!important}
+#saveTaskBtn:hover,#connectCallBtn:hover{background:var(--accent-deep)!important;box-shadow:0 11px 24px rgba(22,137,184,.22)!important}
+#notifyBtn{border:1px solid #cce8df}
+#configModal>div,#alarmModal>div{border:1px solid rgba(220,230,234,.9);box-shadow:0 28px 90px rgba(0,0,0,.25)}
+#configModal label,#alarmModal p{line-height:1.55}
+#mapelTags>span{border:1px solid var(--line);background:#f7fafb!important}
+.dark #mapelTags>span{background:#172733!important;border-color:#2b414f}
+.toast{border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 40px rgba(0,0,0,.22)}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes phoneRing{0%,100%{transform:rotate(0)}12%,36%{transform:rotate(-7deg)}24%,48%{transform:rotate(7deg)}60%{transform:rotate(0)}}
+#alarmModal [data-lucide="phone-call"]{animation:phoneRing 1.1s ease-in-out infinite}
+@media(min-width:768px){main{padding-bottom:2rem}main>section:first-child{padding:30px!important}}
+@media(max-width:520px){header{padding:20px 16px!important}header .max-w-5xl{gap:14px}#notifyBtn,#configBtn{flex:1;justify-content:center;padding-inline:12px}main>section:nth-child(2){gap:8px}main>section:nth-child(2)>div{padding:12px!important}main>section:nth-child(2) b{font-size:1.35rem}#taskList .task-card{padding:16px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#alarmModal [data-lucide="phone-call"]{animation:none}}
+
+</style>
+<style id="catatanprku-ui-refinement">
+/* CatatanPRKU — quiet editorial dashboard system */
+:root{
+  --paper:#f4f6f5;--surface:#fff;--surface-2:#f7f9f8;--ink:#172b35;--muted:#73838a;
+  --line:#e1e8e6;--accent:#087f83;--accent-strong:#06676b;--accent-soft:#e6f3f1;
+  --good:#16836a;--danger:#c45a57;--shadow:0 12px 34px rgba(21,45,52,.055);
+  --shadow-hover:0 18px 38px rgba(21,45,52,.095);--radius:22px;--ease:cubic-bezier(.2,.72,.2,1);
+}
+html{background:var(--paper);scroll-behavior:smooth}
+body{background:var(--paper)!important;color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.018em}
+.dark{--paper:#101a1e;--surface:#17252a;--surface-2:#1c2d32;--ink:#e7efed;--muted:#9aacae;--line:#2b3e43;--accent:#64c4b7;--accent-strong:#83d6c9;--accent-soft:#203b3b;--good:#72c9a9;--danger:#e18a83;--shadow:0 12px 34px rgba(0,0,0,.18);--shadow-hover:0 18px 38px rgba(0,0,0,.28)}
+.dark body{background:var(--paper)!important;color:var(--ink)}
+::selection{background:rgba(8,127,131,.18);color:inherit}
+header{position:relative;isolation:isolate;overflow:hidden;margin:0 0 34px!important;padding:25px 22px!important;border:0!important;border-radius:0 0 28px 28px!important;background:#172f37!important;box-shadow:0 12px 30px rgba(15,40,47,.12)!important;color:#f1f7f5}
+header:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:5px;background:#66c6b8}
+header:after{content:"";position:absolute;z-index:-1;right:7%;top:-110px;width:300px;height:300px;border:1px solid rgba(190,226,218,.13);border-radius:50%;box-shadow:0 0 0 34px rgba(190,226,218,.035),0 0 0 68px rgba(190,226,218,.025);pointer-events:none}
+header .max-w-5xl{width:min(100%,1120px);min-height:98px;align-items:center}
+header h1{font-size:clamp(1.7rem,4vw,2.35rem)!important;line-height:1.08;letter-spacing:-.065em!important;font-weight:800!important;text-transform:none!important;font-style:normal!important;color:#f5fbf9}
+header h1 i{color:#7bd0c1!important;width:25px;height:25px}
+header #currentDateDisplay{color:#a9c0bf!important;font-size:10px!important;letter-spacing:.15em!important}
+#realTimeClock{color:#a5e1d5!important;font-size:12px!important;letter-spacing:.04em}
+header .bg-primary\/10{background:rgba(117,203,190,.12)!important;border:1px solid rgba(159,222,211,.14)}
+#themeBtn{color:#d9eeea!important;background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.12);border-radius:13px!important}
+#notifyBtn{background:rgba(111,195,158,.13)!important;color:#bcebd2!important;border:1px solid rgba(155,220,184,.25)!important;border-radius:13px!important;font-size:10px!important;letter-spacing:.055em}
+#configBtn{background:#e5f4ef!important;color:#173b3b!important;border-radius:13px!important;box-shadow:none!important;border:1px solid rgba(255,255,255,.1);font-size:11px!important}
+#notifStatus{color:#4d7773!important;font-size:9px!important;letter-spacing:.1em}
+main{width:min(100%,1120px)!important}
+main>section:first-child{position:relative;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;padding:clamp(20px,3vw,32px)!important;box-shadow:var(--shadow)!important}
+main>section:first-child>h2{display:flex;align-items:center;gap:10px;color:var(--ink)!important;font-size:13px!important;letter-spacing:-.02em!important;text-transform:none!important;margin-bottom:23px!important}
+main>section:first-child>h2 i{width:30px;height:30px;padding:7px;border-radius:10px;background:var(--accent-soft);color:var(--accent)}
+main label{color:var(--muted)!important;font-size:11px!important;letter-spacing:.015em}
+input,select,textarea{color:var(--ink)!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)!important}
+input::placeholder,textarea::placeholder{color:#9aa9aa!important}
+input:focus,select:focus,textarea:focus{outline:0!important;border-color:var(--accent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent)!important}
+input[type=checkbox]{accent-color:var(--accent)!important;min-height:18px;width:18px;height:18px;border-radius:5px!important}
+#priorityInput{width:20px;height:20px}
+main>section:first-child label:has(#priorityInput){background:var(--surface-2)!important;border:1px solid var(--line);border-radius:13px!important;color:var(--ink)!important}
+#saveTaskBtn{min-height:52px;border-radius:13px!important;background:var(--accent)!important;color:white!important;box-shadow:0 7px 16px rgba(8,127,131,.17)!important;font-size:11px!important;letter-spacing:.09em!important}
+#saveTaskBtn:hover{background:var(--accent-strong)!important;box-shadow:0 10px 22px rgba(8,127,131,.22)!important}
+#cancelEditBtn{border-radius:13px!important;background:var(--surface-2)!important;color:var(--muted)!important;border:1px solid var(--line)}
+main>section:first-child h3{color:var(--muted)!important;font-size:10px!important;letter-spacing:.13em!important}
+#addMapelBtn{background:var(--accent-soft)!important;color:var(--accent)!important;border:1px solid color-mix(in srgb,var(--accent) 15%,var(--line));border-radius:12px!important}
+#mapelTags>span{background:var(--surface-2)!important;border:1px solid var(--line)!important;border-radius:10px!important;color:var(--ink)}
+#mapelTags button{width:28px;height:28px;min-height:28px;border-radius:7px;background:rgba(196,90,87,.08)}
+main>section:nth-child(2){gap:12px!important;margin-bottom:25px!important}
+main>section:nth-child(2)>div{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:17px!important;padding:17px 18px!important;box-shadow:var(--shadow)!important}
+main>section:nth-child(2)>div:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.65}
+main>section:nth-child(2)>div:nth-child(2):after{background:var(--good)}
+main>section:nth-child(2)>div:nth-child(3):after{background:var(--danger)}
+main>section:nth-child(2) p{color:var(--muted)!important;font-size:9px!important;letter-spacing:.13em!important}
+main>section:nth-child(2) b{display:block;margin-top:5px;font-size:clamp(1.5rem,3vw,1.9rem)!important;line-height:1.1;font-weight:800;letter-spacing:-.06em}
+main>section:nth-child(3){margin-bottom:18px!important}
+#searchInput{min-height:48px;padding-left:16px}
+#filterSelect,#sortSelect{min-height:48px;min-width:150px}
+main>div.flex.justify-between.items-center{margin:0 2px 15px!important;align-items:center}
+main>div.flex.justify-between.items-center h2{font-size:16px!important;font-style:normal!important;text-transform:none!important;letter-spacing:-.045em!important;color:var(--ink)}
+main>div.flex.justify-between.items-center h2 i{color:var(--accent)!important}
+#exportBtn,#importBtn{width:43px;height:43px;min-height:43px;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:12px!important;color:var(--muted);box-shadow:none!important}
+#exportBtn:hover,#importBtn:hover{color:var(--accent);border-color:var(--accent)!important;background:var(--accent-soft)!important}
+#taskList{gap:13px!important}
+#taskList .task-card{position:relative;overflow:hidden;background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:17px!important;padding:19px!important;box-shadow:var(--shadow)!important;animation:cardEnter .42s var(--ease) both;transition:transform .22s var(--ease),box-shadow .22s var(--ease),border-color .22s var(--ease)!important}
+#taskList .task-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.55}
+#taskList .task-card.completed:before{background:var(--good)}
+#taskList .task-card:hover{transform:translateY(-3px)!important;box-shadow:var(--shadow-hover)!important;border-color:color-mix(in srgb,var(--accent) 35%,var(--line))!important}
+#taskList .task-card.completed{opacity:.72;background:var(--surface-2)!important}
+#taskList .task-card h3{font-size:15px!important;font-weight:800;letter-spacing:-.035em!important;color:var(--ink)}
+#taskList .task-card .text-primary{color:var(--accent)!important}
+#taskList .task-card .bg-primary\/10{background:var(--accent-soft)!important;color:var(--accent)!important;border-radius:8px!important;letter-spacing:.025em}
+#taskList .task-card p{line-height:1.55}
+#taskList .task-card button[aria-label^="Tandai"]{border-color:color-mix(in srgb,var(--accent) 50%,var(--line))!important;border-radius:11px!important;background:var(--surface-2);transition:background .18s,border-color .18s,transform .18s!important}
+#taskList .task-card button[aria-label^="Tandai"]:hover{background:var(--accent-soft)!important}
+#taskList .task-card button[aria-label^="Edit"],#taskList .task-card button[aria-label^="Hapus"]{min-width:36px;min-height:36px;border-radius:9px!important;background:var(--surface-2);border:1px solid var(--line)}
+#taskList .task-card button[aria-label^="Hapus"]:hover{background:rgba(196,90,87,.1)!important;color:var(--danger)!important}
+#emptyState{background:var(--surface)!important;border:1px dashed var(--line)!important;border-radius:17px!important}
+#clearDoneBtn,#clearAllBtn{border-radius:11px!important;font-size:9px!important;letter-spacing:.08em!important;border:1px solid transparent}
+#clearDoneBtn{background:rgba(196,90,87,.08)!important;color:var(--danger)!important;border-color:rgba(196,90,87,.16)!important}
+#clearAllBtn{background:var(--surface)!important;color:var(--muted)!important;border-color:var(--line)!important}
+#configModal,#alarmModal{background:rgba(8,20,24,.72)!important;backdrop-filter:blur(7px)!important;padding:16px!important}
+#configModal .modal-panel,#alarmModal .modal-panel{background:var(--surface)!important;color:var(--ink);border:1px solid var(--line)!important;border-radius:22px!important;padding:24px!important;box-shadow:0 28px 90px rgba(0,0,0,.28)!important;animation:panelEnter .28s var(--ease) both}
+#configModal .modal-panel>div:first-child{align-items:center}
+#configModal .modal-panel h3{font-size:17px;letter-spacing:-.04em}
+#configModal p,#alarmModal p{line-height:1.65}
+#connectCallBtn{background:var(--accent)!important;border-radius:12px!important}
+#saveSettingsBtn{background:#203d43!important;border-radius:12px!important}
+#alarmModal .modal-panel>div:first-child{box-shadow:0 0 0 9px var(--accent-soft)!important;background:var(--accent)!important}
+#alarmModal [data-lucide="phone-call"]{animation:phoneRing 1.35s ease-in-out infinite}
+#alarmCloseBtn,#alarmDismissBtn,#waSendBtn{border-radius:12px!important;font-size:10px!important;letter-spacing:.07em!important}
+#waSendBtn{background:#16845c!important}
+.toast{border-radius:12px!important;padding:13px 17px!important;background:#18353b!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 14px 36px rgba(0,0,0,.2)!important;animation:toastEnter .24s var(--ease) both}
+button{font-weight:700;transition:transform .17s var(--ease),background-color .2s,border-color .2s,box-shadow .2s,color .2s!important}
+button:active{transform:scale(.975)!important}
+button:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent)!important;outline-offset:3px}
+@keyframes cardEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes panelEnter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes phoneRing{0%,100%{transform:rotate(0)}14%,38%{transform:rotate(-6deg)}26%,50%{transform:rotate(6deg)}62%{transform:rotate(0)}}
+@media(min-width:900px){main{padding-inline:24px!important}main>section:first-child{margin-bottom:24px!important}#taskList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){header{padding:21px 17px!important;margin-bottom:23px!important;border-radius:0 0 22px 22px!important}header .max-w-5xl{gap:17px;align-items:stretch}header .max-w-5xl>div:first-child{text-align:left}header .max-w-5xl>div:first-child>div{justify-content:flex-start}header h1{justify-content:flex-start!important;font-size:1.8rem!important}header .max-w-5xl>div:last-child{display:grid;grid-template-columns:1fr 1fr;width:100%}#notifyBtn,#configBtn{justify-content:center;padding:11px 8px!important;min-height:48px}main{padding-inline:14px!important}main>section:first-child{padding:19px!important;border-radius:18px!important}main>section:nth-child(2){gap:8px!important}main>section:nth-child(2)>div{padding:13px 12px!important;border-radius:13px!important}main>section:nth-child(2) p{font-size:8px!important;letter-spacing:.08em!important}main>section:nth-child(2) b{font-size:1.45rem!important}main>section:nth-child(3){gap:8px!important}#filterSelect,#sortSelect{min-width:0;width:100%}#taskList .task-card{padding:16px!important;border-radius:15px!important}main>div.flex.justify-between.items-center h2{font-size:15px!important}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}#alarmModal [data-lucide="phone-call"]{animation:none!important}}
+
+</style>
+<style id="catatanprku-final-polish">
+/* CatatanPRKU — final visual pass: editorial, tactile, restrained. */
+:root{
+  --ui-ease:cubic-bezier(.22,.72,.18,1);
+  --ui-ring:rgba(8,127,131,.18);
+}
+html{scroll-padding-top:18px}
+body{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility }
+::selection{background:rgba(8,127,131,.22)}
+
+/* Header: clearer clock and actions, with a quiet moving accent. */
+header{isolation:isolate}
+header:before{transform-origin:top;animation:headerAccent 1s var(--ui-ease) both}
+header .max-w-5xl>div:first-child>div:first-child>span{
+  border-radius:999px!important;padding:9px 14px!important;
+  background:rgba(130,205,190,.12)!important;
+  border:1px solid rgba(175,225,214,.16)
+}
+#realTimeClock{font-size:13px!important;letter-spacing:.08em}
+#themeBtn,#notifyBtn,#configBtn{transition:transform .22s var(--ui-ease),background .22s ease,border-color .22s ease,box-shadow .22s ease!important}
+#themeBtn:hover,#notifyBtn:hover,#configBtn:hover{transform:translateY(-2px)!important}
+#themeBtn:active,#notifyBtn:active,#configBtn:active{transform:translateY(0) scale(.975)!important}
+
+/* Form surface and fields. */
+main>section:first-child{overflow:hidden}
+main>section:first-child>h2{position:relative;padding-bottom:13px!important;border-bottom:1px solid var(--line)}
+main>section:first-child>h2:after{content:"";position:absolute;left:0;bottom:-1px;width:46px;height:2px;background:var(--accent);border-radius:4px}
+main label{line-height:1.45}
+main input:not([type=checkbox]),main select,main textarea{
+  min-height:48px!important;padding-top:12px!important;padding-bottom:12px!important;
+  border-radius:13px!important;
+}
+main textarea{min-height:84px!important;resize:vertical}
+main input:focus-visible,main select:focus-visible,main textarea:focus-visible,
+button:focus-visible{outline:3px solid var(--ui-ring)!important;outline-offset:2px}
+#priorityInput{accent-color:var(--accent);width:19px;height:19px;min-height:19px!important}
+#priorityInput+span{letter-spacing:.035em}
+#saveTaskBtn{min-height:52px!important;border-radius:14px!important;letter-spacing:.035em;position:relative;isolation:isolate}
+#saveTaskBtn:before{content:"";position:absolute;inset:1px;border:1px solid rgba(255,255,255,.2);border-radius:13px;pointer-events:none}
+#cancelEditBtn{border-radius:14px!important}
+#addMapelBtn{border-radius:12px!important;transition:transform .2s var(--ui-ease),background .2s ease!important}
+#mapelTags>span{border-radius:999px!important;padding:7px 9px 7px 13px!important;transition:transform .2s var(--ui-ease),border-color .2s ease!important}
+#mapelTags>span:hover{transform:translateY(-1px);border-color:var(--accent)!important}
+#mapelTags button{min-height:28px!important;width:28px;border-radius:50%;display:grid;place-items:center}
+
+/* Statistics: crisp numeric hierarchy and quiet status rails. */
+main>section:nth-child(2)>div{
+  position:relative;overflow:hidden;border-radius:17px!important;
+  padding:17px 18px!important;box-shadow:var(--shadow)!important;
+  transition:transform .24s var(--ui-ease),box-shadow .24s ease,border-color .24s ease!important
+}
+main>section:nth-child(2)>div:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.7}
+main>section:nth-child(2)>div:nth-child(2):before{background:var(--good)}
+main>section:nth-child(2)>div:nth-child(3):before{background:var(--danger)}
+main>section:nth-child(2)>div:hover{transform:translateY(-3px)!important;box-shadow:var(--shadow-hover)!important}
+main>section:nth-child(2) p{font-size:9px!important;letter-spacing:.13em!important}
+main>section:nth-child(2) b{display:block;margin-top:5px;font-size:clamp(1.55rem,3vw,1.9rem)!important;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+
+/* Search and list toolbar. */
+main>section:nth-child(3){align-items:center}
+#searchInput{background-image:none!important}
+#searchInput::placeholder{color:var(--muted);opacity:.8}
+#filterSelect,#sortSelect{font-size:12px!important;font-weight:700}
+main>div.flex.justify-between.items-center{padding:0 2px 11px!important;border-bottom:1px solid var(--line)}
+main>div.flex.justify-between.items-center h2{font-size:14px!important;letter-spacing:.015em!important;font-style:normal!important}
+#exportBtn,#importBtn{width:43px;height:43px;display:grid;place-items:center;border-radius:13px!important;transition:transform .2s var(--ui-ease),border-color .2s ease,background .2s ease!important}
+#exportBtn:hover,#importBtn:hover{transform:translateY(-2px);border-color:var(--accent)!important;background:var(--accent-soft)!important}
+
+/* Task cards: clean information order, with small purposeful movement. */
+#taskList{align-items:stretch}
+#taskList .task-card{
+  position:relative;overflow:hidden;min-width:0;
+  border-radius:19px!important;padding:19px!important;
+  box-shadow:0 5px 18px rgba(21,45,52,.035)!important;
+  transition:transform .26s var(--ui-ease),box-shadow .26s var(--ui-ease),border-color .26s ease,background .26s ease!important;
+  animation:taskCardEnter .42s var(--ui-ease) both!important;
+}
+#taskList .task-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--accent);opacity:.0;transition:opacity .2s ease}
+#taskList .task-card:hover:before{opacity:.85}
+#taskList .task-card:hover{transform:translateY(-4px)!important;box-shadow:var(--shadow-hover)!important}
+#taskList .task-card:active{transform:translateY(-1px) scale(.995)!important}
+#taskList .task-card>div:first-child{margin-bottom:15px!important}
+#taskList .task-card>div:first-child>span{border-radius:9px!important;font-size:10px!important;letter-spacing:.015em;padding:8px 10px!important}
+#taskList .task-card h3{font-size:16px!important;line-height:1.35!important;font-weight:800!important}
+#taskList .task-card article p,#taskList .task-card .text-xs{line-height:1.55}
+#taskList .task-card .text-primary{font-size:10px!important;letter-spacing:.055em}
+#taskList .task-card .text-rose-500{letter-spacing:.055em}
+#taskList .task-card button[aria-label^="Tandai"]{border-radius:13px!important;transition:transform .2s var(--ui-ease),background .2s ease,box-shadow .2s ease!important}
+#taskList .task-card button[aria-label^="Tandai"]:hover{transform:scale(1.045);box-shadow:0 0 0 5px var(--ui-ring)}
+#taskList .task-card button[aria-label^="Edit"],#taskList .task-card button[aria-label^="Hapus"]{width:36px;height:36px;display:grid;place-items:center;border-radius:10px!important;transition:background .18s ease,color .18s ease,transform .18s ease!important}
+#taskList .task-card button[aria-label^="Edit"]:hover{background:var(--accent-soft)!important}
+#taskList .task-card button[aria-label^="Hapus"]:hover{background:rgba(196,90,87,.1)!important;color:var(--danger)!important}
+#taskList .task-card.completed{border-style:dashed!important}
+#taskList .task-card.completed:before{background:var(--good)}
+#emptyState{padding:54px 20px!important;border-radius:20px!important;background:var(--surface)!important;border-color:var(--line)!important}
+
+/* Dialogs and incoming-call screen. */
+#configModal,#alarmModal{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#configModal .modal-panel,#alarmModal .modal-panel{
+  border-radius:23px!important;box-shadow:0 30px 90px rgba(0,0,0,.28)!important;
+  animation:dialogEnter .28s var(--ui-ease) both!important
+}
+#configModal .modal-panel{padding:25px!important}
+#configModal .modal-panel>div:first-child{align-items:center}
+#configModal .modal-panel>div:first-child h3{letter-spacing:-.035em}
+#configModal .modal-panel input:not([type=checkbox]){border-radius:11px!important}
+#connectCallBtn,#saveSettingsBtn{min-height:49px;border-radius:13px!important;letter-spacing:.025em;transition:transform .2s var(--ui-ease),filter .2s ease!important}
+#connectCallBtn:hover,#saveSettingsBtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#alarmModal{animation:veilEnter .22s ease both}
+#alarmModal .modal-panel{padding:29px 25px!important}
+#alarmModal .modal-panel>div:first-child{box-shadow:0 12px 30px rgba(22,131,106,.2)}
+#alarmModal button{border-radius:13px!important;min-height:49px}
+#toastRegion>div{border-radius:13px!important;padding:13px 17px!important;max-width:min(100%,520px);text-align:center;box-shadow:0 14px 36px rgba(0,0,0,.2)!important}
+
+/* Motion: no perpetual decorative motion outside the actual call alert. */
+@keyframes headerAccent{from{transform:scaleY(.25);opacity:.3}to{transform:scaleY(1);opacity:1}}
+@keyframes taskCardEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dialogEnter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes veilEnter{from{opacity:0}to{opacity:1}}
+@media(min-width:900px){#taskList .task-card{min-height:142px}}
+@media(max-width:640px){
+  main>section:nth-child(2)>div{padding:13px 11px!important}
+  main>section:nth-child(2) b{font-size:1.45rem!important}
+  #taskList .task-card{padding:16px!important;border-radius:16px!important}
+  #taskList .task-card:hover{transform:translateY(-2px)!important}
+  #configModal .modal-panel{padding:20px!important}
+  #alarmModal .modal-panel{padding:24px 19px!important}
+}
+@media(hover:none){#taskList .task-card:hover,main>section:nth-child(2)>div:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){
+  header:before{animation:none!important}
+  #taskList .task-card{animation:none!important}
+  #taskList .task-card:hover,main>section:nth-child(2)>div:hover{transform:none!important}
+}
+
+</style>
+</head>
+<body class="min-h-screen text-slate-800 dark:text-slate-100 pb-10">
+<header class="bg-white dark:bg-slate-900 p-6 md:p-8 shadow-sm rounded-b-[32px] mb-7 border-b-4 border-primary relative z-10">
+<div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center gap-5">
+<div class="text-center md:text-left">
+<div class="flex items-center gap-3 justify-center md:justify-start mb-2"><span class="bg-primary/10 px-4 py-2 rounded-full"><span id="realTimeClock" class="digital-clock text-sm font-bold text-primary">00:00:00</span></span><button id="themeBtn" class="p-3 bg-slate-100 dark:bg-slate-800 rounded-xl" aria-label="Ganti tema"><i id="themeIcon" data-lucide="moon"></i></button></div>
+<h1 class="text-3xl font-black uppercase italic tracking-tight flex items-center justify-center md:justify-start gap-2"><i data-lucide="zap" class="text-primary"></i>CatatanPRKU</h1><p id="currentDateDisplay" class="text-slate-400 text-[10px] font-extrabold tracking-widest mt-2"></p>
+</div>
+<div class="flex gap-2 flex-wrap justify-center"><button id="notifyBtn" class="px-4 py-3 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs"><i data-lucide="bell" class="inline w-4"></i> IZINKAN NOTIFIKASI</button><button id="configBtn" class="bg-primary text-white px-5 py-3 rounded-xl flex items-center gap-2 font-bold shadow-lg shadow-primary/20"><i data-lucide="settings"></i><span class="text-left text-xs">BOT CONFIG<br><small id="notifStatus">OFFLINE</small></span></button></div>
+</div>
+</header>
+<main class="max-w-5xl mx-auto px-4 md:px-5">
+<section class="bg-white dark:bg-slate-900 p-5 md:p-7 rounded-[28px] shadow-sm border border-slate-200 dark:border-slate-800 mb-7">
+<h2 class="text-xs font-black text-primary uppercase tracking-widest mb-5 flex items-center gap-2"><i data-lucide="plus-square"></i><span id="formTitle">Tambah PR Baru</span></h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div><label for="taskInput" class="text-xs font-bold text-slate-400 block mb-2">Mata pelajaran</label><select id="taskInput" class="w-full px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option value="">-- Pilih Mapel --</option></select></div>
+<div class="grid grid-cols-2 gap-3"><div><label for="dateInput" class="text-xs font-bold text-slate-400 block mb-2">Tanggal</label><input type="date" id="dateInput" class="w-full px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div><div><label for="timeInput" class="text-xs font-bold text-slate-400 block mb-2">Jam alarm</label><input type="time" id="timeInput" class="w-full px-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></div></div>
+<div class="md:col-span-2"><label for="noteInput" class="text-xs font-bold text-slate-400 block mb-2">Keterangan PR</label><textarea id="noteInput" rows="2" placeholder="Tulis detail tugas..." class="w-full p-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></div>
+<label class="md:col-span-2 flex items-center gap-3 p-4 rounded-xl bg-slate-50 dark:bg-slate-800"><input type="checkbox" id="priorityInput" class="w-5 h-5 accent-sky-500"><span class="text-xs font-extrabold uppercase">Prioritas utama ⭐</span></label>
+<div class="md:col-span-2 flex gap-2"><button id="saveTaskBtn" class="flex-1 bg-primary text-white font-black py-4 rounded-xl shadow-lg shadow-primary/20 hover:bg-secondary transition">SIMPAN & SET ALARM</button><button id="cancelEditBtn" class="hidden px-5 bg-slate-200 dark:bg-slate-700 rounded-xl font-bold">BATAL</button></div>
+</div>
+<div class="h-px bg-slate-100 dark:bg-slate-800 my-7"></div>
+<h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-3">Kelola Daftar Mapel</h3>
+<div class="flex gap-2 mb-3"><input id="newMapelInput" maxlength="40" placeholder="Nama mapel baru..." class="min-w-0 flex-1 px-4 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><button id="addMapelBtn" class="px-5 bg-primary/10 text-primary rounded-xl font-bold">Tambah</button></div><div id="mapelTags" class="flex flex-wrap gap-2"></div>
+</section>
+<section class="grid grid-cols-3 gap-3 mb-6">
+<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><p class="text-[10px] text-slate-400 font-bold uppercase">Menunggu</p><b id="pending-count" class="text-2xl text-primary">0</b></div>
+<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><p class="text-[10px] text-slate-400 font-bold uppercase">Selesai</p><b id="done-count" class="text-2xl text-emerald-500">0</b></div>
+<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800"><p class="text-[10px] text-slate-400 font-bold uppercase">Terlambat</p><b id="late-count" class="text-2xl text-rose-500">0</b></div>
+</section>
+<section class="mb-4 flex flex-col md:flex-row gap-3">
+<input id="searchInput" type="search" placeholder="Cari mata pelajaran atau keterangan..." class="flex-1 px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+<select id="filterSelect" class="px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="all">Semua PR</option><option value="pending">Belum selesai</option><option value="done">Selesai</option><option value="late">Terlambat</option><option value="priority">Prioritas</option></select>
+<select id="sortSelect" class="px-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><option value="date">Tenggat terdekat</option><option value="priority">Prioritas dulu</option><option value="newest">Terbaru</option></select>
+</section>
+<div class="flex justify-between items-center mb-4 px-1"><h2 class="text-lg font-black uppercase italic flex items-center gap-2"><i data-lucide="layers" class="text-primary"></i>Daftar Kerjaan</h2><div class="flex gap-2"><button id="exportBtn" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" title="Ekspor data" aria-label="Ekspor cadangan data"><i data-lucide="download"></i></button><button id="importBtn" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700" title="Impor data" aria-label="Impor cadangan data"><i data-lucide="upload"></i></button><input type="file" id="importFile" accept="application/json,.json" class="hidden"></div></div>
+<div id="emptyState" class="hidden py-14 text-center bg-white dark:bg-slate-900 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-700"><i data-lucide="check-circle-2" class="w-12 h-12 text-slate-300 mx-auto mb-3"></i><p class="text-slate-400 font-bold text-sm">Belum ada PR yang cocok.</p></div>
+<div id="taskList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5"></div>
+<div class="flex flex-wrap gap-2 mb-10"><button id="clearDoneBtn" class="px-4 py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-xs">HAPUS PR SELESAI</button><button id="clearAllBtn" class="px-4 py-3 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs">HAPUS SEMUA PR</button></div>
+</main>
+<div id="configModal" class="hidden fixed inset-0 z-50 bg-black/70 glass p-4 items-center justify-center overflow-y-auto"><div class="modal-panel w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 my-auto"><div class="flex justify-between mb-4"><h3 class="font-black text-lg">Bot Connection</h3><button data-close="configModal" aria-label="Tutup"><i data-lucide="x"></i></button></div>
+<p class="text-sm text-slate-500 mb-4">Atur kanal pengingat milik perangkat ini. Token Fonnte disimpan di server dan tidak dibagikan ke pengguna lain. Telegram menggunakan bot milik pengelola aplikasi. Simulasi call bukan panggilan jaringan seluler.</p>
+<label class="flex items-center gap-2 text-xs font-bold mb-2"><input type="checkbox" id="waEnabled" class="accent-sky-500"> Aktifkan WhatsApp otomatis via Fonnte</label><label class="text-xs font-bold block mb-1" for="waNumber">Nomor WhatsApp tujuan (628..., tanpa +)</label><input id="waNumber" inputmode="numeric" autocomplete="tel" class="w-full p-3 rounded-xl border dark:bg-slate-800 dark:border-slate-700 mb-3" placeholder="6281234567890"><label class="text-xs font-bold block mb-1" for="fonnteToken">Token API Fonnte</label><input id="fonnteToken" type="password" autocomplete="off" spellcheck="false" class="w-full p-3 rounded-xl border dark:bg-slate-800 dark:border-slate-700 mb-1" placeholder="Tempel token Fonnte di sini"><p id="fonnteHint" class="text-[11px] text-slate-500 mb-4">Token disimpan khusus untuk perangkat ini di server. Kosongkan jika token sudah tersimpan.</p>
+<div class="h-px bg-slate-200 dark:bg-slate-700 my-3"></div>
+<label class="flex items-center gap-2 text-xs font-bold mb-2"><input type="checkbox" id="telegramEnabled" class="accent-sky-500"> Aktifkan Telegram otomatis</label><label class="text-xs font-bold block mb-1" for="teleChatId">Telegram Chat ID</label><input id="teleChatId" inputmode="numeric" class="w-full p-3 rounded-xl border dark:bg-slate-800 dark:border-slate-700 mb-2" placeholder="Contoh: 123456789"><p class="text-[11px] text-slate-500 mb-3">Bot Telegram disiapkan oleh pengelola aplikasi. Pengguna cukup memulai chat dengan bot dan memasukkan Chat ID masing-masing.</p>
+<div class="h-px bg-slate-200 dark:bg-slate-700 my-3"></div>
+<label class="flex items-center gap-2 text-xs font-bold mb-3"><input type="checkbox" id="simCallEnabled" class="accent-sky-500"> Aktifkan simulasi panggilan saat PR jatuh tempo</label>
+<button id="connectCallBtn" class="w-full bg-primary text-white p-3 rounded-xl font-black mb-2">HUBUNGKAN & SINKRONKAN</button><p id="callStatus" class="text-xs text-slate-500 mb-3" aria-live="polite">Server belum terhubung.</p><button id="saveSettingsBtn" class="w-full bg-slate-700 text-white p-4 rounded-xl font-black">SIMPAN PENGATURAN</button></div></div>
+<div id="alarmModal" class="hidden fixed inset-0 z-[60] bg-black/85 glass p-4 items-center justify-center"><div class="modal-panel w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-7 text-center"><div class="w-20 h-20 rounded-full bg-emerald-500 text-white grid place-items-center mx-auto mb-5" style="animation:pulseBlue 1.2s infinite"><i data-lucide="phone-call" class="w-9 h-9"></i></div><p class="text-xs font-black tracking-widest text-emerald-500 mb-2">PANGGILAN MASUK • CATATANPRKU</p><h3 class="text-xl font-black mb-2">Pengingat tugas</h3><p id="alarmSubject" class="text-primary font-black text-lg"></p><p id="alarmNote" class="text-sm text-slate-500 my-3"></p><div class="grid grid-cols-2 gap-2 mt-5"><button id="alarmCloseBtn" class="bg-emerald-500 text-white p-4 rounded-xl font-black">ANGKAT</button><button id="alarmDismissBtn" class="bg-rose-500 text-white p-4 rounded-xl font-black">TOLAK</button></div><button id="waSendBtn" class="hidden w-full mt-3 bg-green-600 text-white p-3 rounded-xl font-bold">BUKA CHAT WHATSAPP</button></div></div>
+<div id="toastRegion" class="fixed bottom-4 left-4 right-4 z-[80] flex justify-center pointer-events-none" aria-live="polite"></div>
+<script>
+'use strict';
+const DB_TASKS='PRKU_Tasks_vFinal_v8',DB_CONFIG='PRKU_Config_vFinal_v8',DB_MAPEL='PRKU_Mapel_List_v8';
+const DEFAULT_MAPEL=['MATEMATIKA','B. INDONESIA','B. INGGRIS'];
+let tasks=[],mapelList=[],config={tChat:'',waNumber:'',waEnabled:false,telegramEnabled:false,simCallEnabled:true,darkMode:false},editingId=null,activeAlarmId=null,serverConnected=false,ringTimer=null,activeAlarmTask=null,fonnteConfigured=false,fonnteTokenDraft='';
+const DEVICE_KEY='PRKU_DeviceIdentity_v1';
+function getDeviceId(){let id=localStorage.getItem(DEVICE_KEY);if(!/^[a-f0-9]{64}$/.test(id||'')){const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem(DEVICE_KEY,id)}return id}
+function apiFetch(url,options={}){const headers=new Headers(options.headers||{});headers.set('X-Device-ID',getDeviceId());return fetch(url,{...options,headers,credentials:'same-origin'})}
+const $=id=>document.getElementById(id);
+const safeParse=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
+function persist(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){toast('Penyimpanan gagal. Ruang penyimpanan mungkin penuh.');console.error(e);return false}}
+function validTask(t){return t&&typeof t==='object'&&typeof t.id==='string'&&typeof t.subject==='string'&&typeof t.deadline==='string'&&!Number.isNaN(new Date(t.deadline).getTime())}
+function init(){
+ const raw=safeParse(DB_TASKS,[]);tasks=Array.isArray(raw)?raw.filter(validTask).map(t=>({id:t.id,subject:t.subject,deadline:t.deadline,note:String(t.note??'Tanpa keterangan'),priority:!!t.priority,completed:!!t.completed,alerted:!!t.alerted,warned:!!t.warned,callResetAt:Number(t.callResetAt)||0})): [];
+ const old=safeParse(DB_CONFIG,{});config={...config,...(old&&typeof old==='object'&&!Array.isArray(old)?old:{})};
+ const saved= safeParse(DB_MAPEL,null);mapelList=Array.isArray(saved)?[...new Set(saved.filter(x=>typeof x==='string').map(x=>x.trim().toUpperCase()).filter(Boolean))]:[...DEFAULT_MAPEL];
+ persist(DB_TASKS,tasks);persist(DB_MAPEL,mapelList);
+ $('waNumber').value=config.waNumber||'';$('teleChatId').value=config.tChat||'';$('waEnabled').checked=!!config.waEnabled;$('telegramEnabled').checked=!!config.telegramEnabled;$('simCallEnabled').checked=config.simCallEnabled!==false;
+ $('themeBtn').addEventListener('click',toggleDarkMode);$('configBtn').addEventListener('click',()=>showModal('configModal'));$('notifyBtn').addEventListener('click',enableNotifications);
+ $('saveTaskBtn').addEventListener('click',saveTask);$('cancelEditBtn').addEventListener('click',resetForm);$('addMapelBtn').addEventListener('click',addNewMapel);
+ $('newMapelInput').addEventListener('keydown',e=>{if(e.key==='Enter')addNewMapel()});
+ $('searchInput').addEventListener('input',renderTasks);$('filterSelect').addEventListener('change',renderTasks);$('sortSelect').addEventListener('change',renderTasks);
+ $('exportBtn').addEventListener('click',exportData);$('importBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',importData);
+ $('clearDoneBtn').addEventListener('click',clearDone);$('clearAllBtn').addEventListener('click',clearAll);
+ $('saveSettingsBtn').addEventListener('click',saveSettings);$('connectCallBtn').addEventListener('click',connectCallServer);$('alarmCloseBtn').addEventListener('click',closeAlarm);$('alarmDismissBtn').addEventListener('click',closeAlarm);$('waSendBtn').addEventListener('click',openWhatsAppReminder);
+ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideModal(b.dataset.close)));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideModal('configModal');if(activeAlarmId)closeAlarm()}});
+ applyTheme();renderMapelDropdown();renderMapelTags();renderTasks();updateClock();setInterval(updateClock,1000);setInterval(checkAlerts,3000);const requested=new URLSearchParams(location.search).get('reminder');if(requested){const target=tasks.find(t=>t.id===requested&&!t.completed);if(target){target.alerted=false;setTimeout(checkAlerts,250)}}checkAlerts();updateStatusUI();checkCallSession();
+}
+function toast(message){const el=document.createElement('div');el.className='toast pointer-events-auto bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-semibold';el.textContent=message;$('toastRegion').replaceChildren(el);setTimeout(()=>{if(el.isConnected)el.remove()},3000)}
+function showModal(id){$(id).classList.remove('hidden');$(id).classList.add('flex')}
+function hideModal(id){$(id).classList.add('hidden');$(id).classList.remove('flex')}
+function renderMapelDropdown(){const s=$('taskInput'),v=s.value;s.replaceChildren(new Option('-- Pilih Mapel --',''));mapelList.forEach(m=>s.add(new Option(m,m)));if(mapelList.includes(v))s.value=v}
+function renderMapelTags(){const c=$('mapelTags');c.replaceChildren();if(!mapelList.length){const p=document.createElement('p');p.className='text-xs text-slate-400';p.textContent='Belum ada mata pelajaran.';c.append(p);return}mapelList.forEach(m=>{const tag=document.createElement('span');tag.className='inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold';const label=document.createElement('span');label.textContent=m;const b=document.createElement('button');b.type='button';b.className='text-rose-500';b.setAttribute('aria-label','Hapus '+m);b.textContent='×';b.addEventListener('click',()=>removeMapel(m));tag.append(label,b);c.append(tag)})}
+function addNewMapel(){const input=$('newMapelInput'),name=input.value.trim().toUpperCase();if(!name)return;if(mapelList.some(m=>m.toLowerCase()===name.toLowerCase()))return toast('Mapel sudah ada.');mapelList.push(name);persist(DB_MAPEL,mapelList);input.value='';renderMapelDropdown();renderMapelTags();toast('Mata pelajaran ditambahkan.')}
+function removeMapel(name){if(tasks.some(t=>t.subject===name)&&!confirm('Mapel ini dipakai oleh PR yang tersimpan. Hapus dari pilihan saja? Data PR tetap dipertahankan.'))return;if(!tasks.some(t=>t.subject===name)&&!confirm('Hapus '+name+' dari daftar mapel?'))return;mapelList=mapelList.filter(m=>m!==name);persist(DB_MAPEL,mapelList);renderMapelDropdown();renderMapelTags()}
+function saveTask(){const subject=$('taskInput').value,date=$('dateInput').value,time=$('timeInput').value,note=$('noteInput').value.trim(),priority=$('priorityInput').checked;if(!subject||!date||!time)return toast('Pilih mapel, tanggal, dan jam terlebih dahulu.');const deadline=date+'T'+time;if(new Date(deadline).getTime()<=Date.now()&&!editingId)return toast('Pilih waktu yang masih akan datang.');if(editingId){tasks=tasks.map(t=>t.id===editingId?{...t,subject,deadline,note:note||'Tanpa keterangan',priority,alerted:false,warned:false,callResetAt:Date.now()}:t);toast('PR berhasil diperbarui.')}else{tasks.push({id:globalThis.crypto?.randomUUID?.()||'PR-'+Date.now()+'-'+Math.random().toString(36).slice(2),subject,deadline,note:note||'Tanpa keterangan',priority,completed:false,alerted:false,warned:false,callResetAt:Date.now()});toast('PR berhasil disimpan.')}if(persist(DB_TASKS,tasks)){resetForm();renderTasks();checkAlerts();syncCallSchedule()}}
+function resetForm(){$('taskInput').value='';$('dateInput').value='';$('timeInput').value='';$('noteInput').value='';$('priorityInput').checked=false;editingId=null;$('formTitle').textContent='Tambah PR Baru';$('saveTaskBtn').textContent='SIMPAN & SET ALARM';$('cancelEditBtn').classList.add('hidden')}
+function editTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;editingId=id;if(![...$('taskInput').options].some(o=>o.value===t.subject))$('taskInput').add(new Option(t.subject,t.subject));$('taskInput').value=t.subject;$('dateInput').value=t.deadline.split('T')[0];$('timeInput').value=t.deadline.split('T')[1]?.slice(0,5)||'';$('noteInput').value=t.note;$('priorityInput').checked=t.priority;$('formTitle').textContent='Edit PR';$('saveTaskBtn').textContent='SIMPAN PERUBAHAN';$('cancelEditBtn').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'})}
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;t.completed=!t.completed;persist(DB_TASKS,tasks);renderTasks();syncCallSchedule()}
+function deleteTask(id){if(!confirm('Hapus PR ini secara permanen?'))return;tasks=tasks.filter(t=>t.id!==id);persist(DB_TASKS,tasks);renderTasks();syncCallSchedule()}
+function clearDone(){const n=tasks.filter(t=>t.completed).length;if(!n)return toast('Belum ada PR selesai.');if(!confirm('Hapus '+n+' PR yang sudah selesai?'))return;tasks=tasks.filter(t=>!t.completed);persist(DB_TASKS,tasks);renderTasks();syncCallSchedule()}
+function clearAll(){if(!tasks.length)return;if(!confirm('Hapus SEMUA PR? Tindakan ini tidak bisa dibatalkan.'))return;tasks=[];persist(DB_TASKS,tasks);renderTasks();syncCallSchedule()}
+function renderTasks(){const list=$('taskList'),q=$('searchInput').value.trim().toLowerCase(),filter=$('filterSelect').value,sort=$('sortSelect').value,now=Date.now();$('pending-count').textContent=tasks.filter(t=>!t.completed).length;$('done-count').textContent=tasks.filter(t=>t.completed).length;$('late-count').textContent=tasks.filter(t=>!t.completed&&new Date(t.deadline).getTime()<now).length;
+ let arr=tasks.filter(t=>{const late=!t.completed&&new Date(t.deadline).getTime()<now;const matches=(t.subject+' '+t.note).toLowerCase().includes(q);return matches&&(filter==='all'||filter==='pending'&&!t.completed||filter==='done'&&t.completed||filter==='late'&&late||filter==='priority'&&t.priority&&!t.completed)});
+ arr.sort((a,b)=>sort==='newest'?b.id.localeCompare(a.id):sort==='priority'?(Number(b.priority)-Number(a.priority))||new Date(a.deadline)-new Date(b.deadline):Number(a.completed)-Number(b.completed)||new Date(a.deadline)-new Date(b.deadline));
+ list.replaceChildren();$('emptyState').classList.toggle('hidden',arr.length>0);arr.forEach((t,i)=>{const diff=new Date(t.deadline).getTime()-now,late=diff<0&&!t.completed,card=document.createElement('article');card.className='task-card p-5 rounded-3xl border-2 bg-white dark:bg-slate-900 dark:border-slate-800 '+(late?'alarm-active border-primary': 'border-slate-100')+(t.completed?' completed':'');card.style.animationDelay=Math.min(i*35,250)+'ms';
+ const top=document.createElement('div');top.className='flex justify-between items-center gap-2 mb-4';const date=document.createElement('span');date.className='px-3 py-2 bg-primary/10 text-primary rounded-lg text-[10px] font-black';date.textContent=formatDate(t.deadline);const actions=document.createElement('div');actions.className='flex gap-1';if(t.priority&&!t.completed){const star=document.createElement('span');star.textContent='⭐';actions.append(star)}const edit=makeAction('edit-3','Edit PR',()=>editTask(t.id)),del=makeAction('trash-2','Hapus PR',()=>deleteTask(t.id));actions.append(edit,del);top.append(date,actions);
+ const row=document.createElement('div');row.className='flex gap-3 items-start';const check=document.createElement('button');check.className='w-11 h-11 shrink-0 rounded-xl border-2 border-primary grid place-items-center '+(t.completed?'bg-primary text-white':'');check.setAttribute('aria-label',t.completed?'Tandai belum selesai':'Tandai selesai');check.innerHTML=t.completed?'<i data-lucide="check"></i>':'';check.addEventListener('click',()=>toggleTask(t.id));const content=document.createElement('div');content.className='min-w-0 flex-1';const title=document.createElement('h3');title.className='font-black text-lg uppercase break-words';title.textContent=t.subject;const status=document.createElement('p');status.className='text-[11px] font-extrabold mt-1 '+(late?'text-rose-500':'text-primary');status.textContent=t.completed?'✓ SELESAI':late?'TERLAMBAT': 'Tersisa '+formatCD(diff);const note=document.createElement('p');note.className='text-xs text-slate-400 mt-2 break-words';note.textContent=t.note;content.append(title,status,note);row.append(check,content);card.append(top,row);list.append(card)});if(window.lucide)lucide.createIcons()}
+function makeAction(icon,label,fn){const b=document.createElement('button');b.className='p-2 rounded-lg text-slate-400 hover:text-primary hover:bg-primary/10';b.setAttribute('aria-label',label);b.innerHTML='<i data-lucide="'+icon+'" class="w-4 h-4"></i>';b.addEventListener('click',fn);return b}
+function formatDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?v:d.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+' • '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}
+function formatCD(ms){if(ms<=0)return'0 menit';const total=Math.floor(ms/60000),d=Math.floor(total/1440),h=Math.floor(total%1440/60),m=total%60;return[d?d+'h':null,h?h+'j':null,m+'m'].filter(Boolean).join(' ')}
+function updateClock(){const d=new Date();$('realTimeClock').textContent=d.toLocaleTimeString('id-ID',{hour12:false});$('currentDateDisplay').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase()}
+function checkAlerts(){if(activeAlarmId)return;const now=Date.now();for(const t of tasks){if(t.completed)continue;const diff=new Date(t.deadline).getTime()-now;if(!Number.isFinite(diff))continue;if(diff<=0&&!t.alerted){t.alerted=true;if(config.simCallEnabled!==false){activeAlarmId=t.id;activeAlarmTask=t;$('alarmSubject').textContent=t.subject;$('alarmNote').textContent=t.note;const waButton=$('waSendBtn');waButton.classList.toggle('hidden',!(config.waEnabled&&config.waNumber));showModal('alarmModal');startRingtone()}browserNotify('Pengingat PR: '+t.subject,t.note);persist(DB_TASKS,tasks);renderTasks();syncCallSchedule();break}else if(diff>0&&diff<=1800000&&!t.warned){t.warned=true;browserNotify('30 menit lagi: '+t.subject,'Jadwal PR CatatanPRKU');persist(DB_TASKS,tasks)}}}
+function startRingtone(){stopRingtone();try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=new Ctx();const beep=()=>{if(ctx.state==='suspended')ctx.resume().catch(()=>{});const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=880;gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+.03);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.28);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.3)};beep();ringTimer=setInterval(beep,850);window._prkuAudio=ctx}catch(e){console.warn('Audio tidak tersedia:',e)}}
+function stopRingtone(){if(ringTimer){clearInterval(ringTimer);ringTimer=null}if(window._prkuAudio){window._prkuAudio.close().catch(()=>{});window._prkuAudio=null}}
+function closeAlarm(){stopRingtone();hideModal('alarmModal');activeAlarmId=null;activeAlarmTask=null;renderTasks();checkAlerts()}
+function openWhatsAppReminder(){if(!activeAlarmTask||!config.waNumber)return;const t=activeAlarmTask;const msg=`Pengingat CatatanPRKU\nPR: ${t.subject}\nTenggat: ${formatDate(t.deadline)}\nKeterangan: ${t.note||'Tanpa keterangan'}`;const phone=config.waNumber.replace(/\D/g,'');window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`,'_blank','noopener');}
+async function enableNotifications(){if(!('Notification'in window))return toast('Browser ini tidak mendukung notifikasi.');try{const p=await Notification.requestPermission();if(p!=='granted')return toast('Izin notifikasi tidak diberikan.');if(!('serviceWorker'in navigator)||!('PushManager'in window))return toast('Push latar belakang tidak didukung browser ini.');if(!serverConnected)return toast('Hubungkan server di BOT CONFIG dahulu.');const reg=await navigator.serviceWorker.register('/sw.js');const keyRes=await fetch('/api/push/public-key');const keyData=await keyRes.json();if(!keyRes.ok)throw Error(keyData.error||'Push belum dikonfigurasi.');const key=Uint8Array.from(atob(keyData.publicKey.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});const r=await apiFetch('/api/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub})});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Gagal mendaftarkan push.');toast('Notifikasi latar belakang aktif.')}catch(e){toast('Notifikasi: '+e.message)}}
+function browserNotify(title,body){if('Notification'in window&&Notification.permission==='granted'){try{const n=new Notification(title,{body,tag:'catatanprku-'+title,requireInteraction:true});n.onclick=()=>{window.focus();n.close()}}catch(e){console.warn('Notification:',e)}}}
+function saveSettings(){config.waNumber=$('waNumber').value.trim().replace(/\D/g,'');config.tChat=$('teleChatId').value.trim();config.waEnabled=$('waEnabled').checked;config.telegramEnabled=$('telegramEnabled').checked;config.simCallEnabled=$('simCallEnabled').checked;fonnteTokenDraft=$('fonnteToken').value.trim();if(config.waEnabled&&!/^62[1-9]\d{7,12}$/.test(config.waNumber))return toast('Nomor WhatsApp harus format 628..., tanpa +.');if(config.telegramEnabled&&!/^-?\d{5,20}$/.test(config.tChat))return toast('Telegram Chat ID tidak valid.');if(config.waEnabled&&!fonnteTokenDraft&&!fonnteConfigured)return toast('Masukkan token Fonnte terlebih dahulu.');if(!persist(DB_CONFIG,config))return;updateStatusUI();if(!serverConnected){hideModal('configModal');toast('Pengaturan tersimpan di perangkat. Hubungkan server untuk mengaktifkan pengiriman otomatis.');return;}syncCallSchedule().then(ok=>{if(ok){hideModal('configModal');toast('Pengaturan tersimpan.')}});}
+function setCallStatus(message){const el=$('callStatus');if(el)el.textContent=message}
+async function connectCallServer(){const btn=$('connectCallBtn');btn.disabled=true;btn.textContent='MENGHUBUNGKAN...';try{const r=await apiFetch('/api/bootstrap');const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Server tidak tersedia.');serverConnected=true;fonnteConfigured=!!data.fonnteConfigured;updateStatusUI();setCallStatus(data.telegramConfigured?'Server aktif • Telegram tersedia.':'Server aktif • Telegram belum dikonfigurasi pengelola.');await syncCallSchedule();toast('Server berhasil dihubungkan.')}catch(e){serverConnected=false;setCallStatus('Gagal terhubung: '+e.message+' Pastikan aplikasi dibuka dari server CatatanPRKU.')}finally{btn.disabled=false;btn.textContent='HUBUNGKAN & SINKRONKAN'}}
+async function checkCallSession(){try{const r=await apiFetch('/api/bootstrap');serverConnected=r.ok;if(serverConnected){const d=await r.json();fonnteConfigured=!!d.fonnteConfigured;setCallStatus(d.telegramConfigured?'Server aktif • Telegram tersedia.':'Server aktif • Telegram belum dikonfigurasi pengelola.');syncCallSchedule()}else setCallStatus('Server belum terhubung.');updateStatusUI()}catch{serverConnected=false;updateStatusUI();setCallStatus('Fitur otomatis memerlukan backend aktif.')}}
+async function syncCallSchedule(){if(!serverConnected)return;try{const payload={waNumber:config.waNumber||'',waEnabled:!!config.waEnabled,fonnteToken:fonnteTokenDraft,telegramChatId:config.tChat||'',telegramEnabled:!!config.telegramEnabled,tasks:tasks.map(t=>({id:t.id,subject:t.subject,note:t.note,deadline:new Date(t.deadline).toISOString(),completed:!!t.completed,resetAt:Number(t.callResetAt)||0}))};const r=await apiFetch('/api/reminders/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Sinkronisasi gagal');fonnteConfigured=!!data.fonnteConfigured;if(fonnteTokenDraft){fonnteTokenDraft='';$('fonnteToken').value=''}$('fonnteHint').textContent=fonnteConfigured?'Token Fonnte sudah tersimpan di server khusus perangkat ini.':'Token belum disimpan.';const channels=[];if(data.fonnteReady)channels.push('WhatsApp Fonnte');if(data.telegramReady)channels.push('Telegram');setCallStatus('Jadwal tersinkron'+(channels.length?' • Aktif: '+channels.join(' + '):' • Pilih kanal pengingat yang ingin diaktifkan.'));}catch(e){setCallStatus('Sinkronisasi gagal: '+e.message);toast('Sinkronisasi gagal: '+e.message);return false}}
+function updateStatusUI(){$('notifStatus').textContent=serverConnected?'ONLINE':(config.waEnabled||config.telegramEnabled||config.simCallEnabled)?'MENUNGGU SERVER':'OFFLINE'}
+function toggleDarkMode(){config.darkMode=!config.darkMode;persist(DB_CONFIG,config);applyTheme()}
+function applyTheme(){document.documentElement.classList.toggle('dark',!!config.darkMode);$('themeIcon').setAttribute('data-lucide',config.darkMode?'sun':'moon');if(window.lucide)lucide.createIcons()}
+function exportData(){const data={app:'CatatanPRKU',version:1,exportedAt:new Date().toISOString(),tasks,mapelList,config:{darkMode:!!config.darkMode,waNumber:config.waNumber||'',tChat:config.tChat||'',waEnabled:!!config.waEnabled,telegramEnabled:!!config.telegramEnabled,simCallEnabled:config.simCallEnabled!==false}};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='CatatanPRKU-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Cadangan data berhasil dibuat.')}
+async function importData(e){const file=e.target.files?.[0];if(!file)return;try{if(file.size>5*1024*1024)throw Error('Ukuran file maksimal 5 MB.');const data=JSON.parse(await file.text());if(!data||!Array.isArray(data.tasks)||!Array.isArray(data.mapelList))throw Error('Format cadangan tidak valid.');const incoming=data.tasks.filter(validTask);if(!confirm('Impor '+incoming.length+' PR? Data PR saat ini akan diganti.'))return;tasks=incoming.map(t=>({...t,note:String(t.note??''),priority:!!t.priority,completed:!!t.completed,alerted:!!t.alerted,warned:!!t.warned,callResetAt:Number(t.callResetAt)||Date.now()}));mapelList=[...new Set(data.mapelList.filter(x=>typeof x==='string').map(x=>x.trim().toUpperCase()).filter(Boolean))];if(data.config&&typeof data.config==='object')config={...config,darkMode:!!data.config.darkMode,waNumber:String(data.config.waNumber||''),tChat:String(data.config.tChat||''),waEnabled:!!data.config.waEnabled,telegramEnabled:!!data.config.telegramEnabled,simCallEnabled:data.config.simCallEnabled!==false};persist(DB_TASKS,tasks);persist(DB_MAPEL,mapelList);persist(DB_CONFIG,config);$('waNumber').value=config.waNumber||'';$('teleChatId').value=config.tChat||'';$('waEnabled').checked=!!config.waEnabled;$('telegramEnabled').checked=!!config.telegramEnabled;$('simCallEnabled').checked=config.simCallEnabled!==false;applyTheme();updateStatusUI();renderMapelDropdown();renderMapelTags();renderTasks();syncCallSchedule();toast('Data berhasil diimpor.')}catch(err){toast(err.message||'Gagal membaca file.')}finally{e.target.value=''}}
+window.addEventListener('storage',e=>{if(e.key===DB_TASKS){const incoming=safeParse(DB_TASKS,[]);tasks=Array.isArray(incoming)?incoming.filter(validTask):[];renderTasks()}});
+window.addEventListener('beforeunload',()=>{if(editingId)persist(DB_TASKS,tasks)});
+window.addEventListener('load',init);
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+{
+  "name": "catatanprku-server",
+  "version": "4.0.0",
+  "private": true,
+  "description": "CatatanPRKU multi-device reminders with Fonnte, Telegram and push notifications",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "web-push": "^3.6.7" }
+}
